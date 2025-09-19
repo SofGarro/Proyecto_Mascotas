@@ -1,0 +1,256 @@
+<!-- mascota.html -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Feed de Mascotas</title>
+  <style>
+    body {
+      font-family: "Poppins", Arial, sans-serif;
+      background: linear-gradient(135deg, #fff5f2, #ffe8e2);
+      margin: 0;
+      padding: 20px;
+      color: #5c3a36;
+    }
+
+    h2 {
+      color: #e57373;
+      text-align: center;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: auto;
+      background: #fffdfd;
+      padding: 20px;
+      border-radius: 18px;
+      box-shadow: 0px 5px 15px rgba(0,0,0,0.08);
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    input[type="file"],
+    input[type="text"] {
+      padding: 12px;
+      border: 1px solid #f7b6ac;
+      border-radius: 10px;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input[type="file"]:focus,
+    input[type="text"]:focus {
+      border-color: #f28b82;
+      box-shadow: 0 0 5px rgba(242,139,130,0.3);
+    }
+
+    button {
+      background: #f28b82;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    button:hover {
+      background: #ef5350;
+      transform: scale(1.05);
+    }
+
+    #mensaje {
+      margin-top: 10px;
+      text-align: center;
+      color: #d84343;
+      font-weight: bold;
+    }
+
+    #feed {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: #fffafa;
+      border: 1px solid #f7b6ac;
+      border-radius: 14px;
+      padding: 15px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.07);
+      text-align: center;
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+    }
+
+    .card img {
+      max-width: 100%;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .card strong {
+      display: block;
+      margin-bottom: 10px;
+      color: #c62828;
+    }
+
+    .acciones {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .acciones button {
+      flex: 1;
+      background: #ffab91;
+      color: #5c3a36;
+    }
+
+    .acciones button:hover {
+      background: #ff8a65;
+      color: white;
+    }
+
+    .form-editar {
+      margin-top: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-editar input[type="file"],
+    .form-editar input[type="text"] {
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🐾Sube tus mascotas</h2>
+    <form id="formUpload" enctype="multipart/form-data">
+      <input type="file" name="imagen" id="imagen" required>
+      <input type="text" name="comentario" id="comentario" placeholder="Comentario" required>
+      <button type="submit">Subir</button>
+    </form>
+    <p id="mensaje"></p>
+
+    <h2>🎀Feed🎀</h2>
+    <div id="feed"></div>
+  </div>
+
+  <script>
+    // Subir imagen y comentario
+    document.getElementById('formUpload').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+
+      try {
+        const res = await fetch('/upload', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (data.ok) {
+          document.getElementById('mensaje').innerText = '¡Publicación subida!';
+          this.reset();
+          cargarFeed();
+        } else {
+          document.getElementById('mensaje').innerText = data.error || 'Error al subir la publicación';
+        }
+      } catch (err) {
+        document.getElementById('mensaje').innerText = 'Error de conexión con el servidor';
+      }
+    });
+
+    // Crear tarjeta de publicación
+    function crearFilaPublicacion(pub) {
+      const div = document.createElement('div');
+      div.classList.add('card');
+      div.innerHTML = `
+        <img src="${pub.imagen}" alt="Imagen">
+        <strong>${pub.comentario}</strong>
+        <div class="acciones">
+          <button class="btn-eliminar" data-id="${pub._id}">Eliminar</button>
+          <button class="btn-editar" data-id="${pub._id}">Editar</button>
+        </div>
+        <form id="formEditar-${pub._id}" class="form-editar" enctype="multipart/form-data">
+          <input type="file" name="imagen">
+          <input type="text" name="comentario" value="${pub.comentario}">
+          <button type="submit">Guardar cambios</button>
+        </form>
+      `;
+
+      // Evento eliminar
+      div.querySelector('.btn-eliminar').addEventListener('click', async function() {
+        if (!confirm('¿Seguro que deseas eliminar esta publicación?')) return;
+        const res = await fetch(`/mascota/${pub._id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.ok) {
+          cargarFeed();
+        } else {
+          alert('Error al eliminar');
+        }
+      });
+
+      // Mostrar formulario editar
+      div.querySelector('.btn-editar').addEventListener('click', function() {
+        const formEditar = div.querySelector(`#formEditar-${pub._id}`);
+        formEditar.style.display = formEditar.style.display === 'none' ? 'flex' : 'none';
+      });
+
+      // Guardar cambios
+      div.querySelector(`#formEditar-${pub._id}`).addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        const res = await fetch(`/mascota/${pub._id}`, {
+          method: 'PUT',
+          body: formData
+        });
+        const data = await res.json();
+        if (data.ok) {
+          cargarFeed();
+        } else {
+          alert('Error al editar');
+        }
+      });
+
+      return div;
+    }
+
+    // Cargar feed
+    async function cargarFeed() {
+      try {
+        const res = await fetch('/feed');
+        const publicaciones = await res.json();
+        const feed = document.getElementById('feed');
+        feed.innerHTML = '';
+        if (publicaciones.length === 0) {
+          feed.innerHTML = '<p>No hay publicaciones aún.</p>';
+          return;
+        }
+        publicaciones.forEach(pub => {
+          feed.appendChild(crearFilaPublicacion(pub));
+        });
+      } catch (err) {
+        document.getElementById('feed').innerHTML = '<p>Error al cargar el feed.</p>';
+      }
+    }
+
+    // Inicial
+    cargarFeed();
+  </script>
+</body>
+</html>

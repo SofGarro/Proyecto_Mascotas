@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Iniciar Sesión</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #fff9e6, #fff3cc);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: #fffdf5;
+      padding: 30px 40px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(255, 204, 102, 0.3);
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      color: #d4a017;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ffe599;
+      border-radius: 8px;
+      background: #fffbea;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input:focus {
+      border-color: #f7c843;
+      box-shadow: 0 0 6px #f7c84388;
+    }
+
+    button {
+      background: #f7c843;
+      color: white;
+      border: none;
+      padding: 12px;
+      width: 100%;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #e6b800;
+    }
+
+    #mensaje {
+      margin-top: 15px;
+      font-size: 14px;
+      color: #a67c00;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>😽Login🐶</h2>
+
+    <form id="formLogin">
+      <input type="email" id="email" placeholder="Tu email" required><br>
+      <input type="password" id="clave" placeholder="Tu contraseña" required><br>
+      <button type="submit">¡Iniciar sesión!</button>
+    </form>
+
+    <p id="mensaje"></p>
+  </div>
+
+  <script>
+    document.getElementById('formLogin').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const datos = {
+        email: document.getElementById('email').value,
+        clave: document.getElementById('clave').value
+      };
+
+      try {
+        const respuesta = await fetch('/api/usuarios/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(datos)
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+          document.getElementById('mensaje').innerText = resultado.error || 'Credenciales inválidas';
+          return;
+        }
+
+        localStorage.setItem('token', resultado.token);
+        document.getElementById('mensaje').innerText = '¡Inicio de sesión exitoso!';
+
+        const token = localStorage.getItem('token');
+        location.href = `/mascota?token=${encodeURIComponent(token)}`;
+      } catch (error) {
+        console.error('Error al iniciar sesión:', error);
+        document.getElementById('mensaje').innerText = 'Ocurrió un error en el servidor.';
+      }
+    });
+  </script>
+</body>
+</html>

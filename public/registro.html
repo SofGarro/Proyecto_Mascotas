@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Registro</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #fff7e6, #ffe6cc);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: #fffaf2;
+      padding: 30px 40px;
+      border-radius: 20px;
+      box-shadow: 0px 8px 18px rgba(255, 170, 100, 0.25);
+      text-align: center;
+      max-width: 350px;
+      width: 100%;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      color: #ff9933;
+      font-size: 1.8rem;
+    }
+
+    form input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 2px solid #ffd699;
+      border-radius: 12px;
+      background: #fffdf8;
+      font-size: 1rem;
+      transition: 0.3s;
+    }
+
+    form input:focus {
+      border-color: #ffb84d;
+      box-shadow: 0 0 8px rgba(255, 183, 77, 0.5);
+      outline: none;
+    }
+
+    button {
+      margin-top: 10px;
+      width: 100%;
+      padding: 12px;
+      background: #ffb84d;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: bold;
+      color: #fff;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #ff9933;
+      box-shadow: 0px 6px 12px rgba(255, 153, 51, 0.4);
+    }
+
+    #mensaje {
+      margin-top: 15px;
+      font-size: 0.95rem;
+      color: #cc6600;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>¿Listo para ver animalitos?</h2>
+    <form id="formRegistro">
+      <input type="text" id="inputnombre" placeholder="Escriba tu nombre" required><br>
+      <input type="email" id="inputemail" placeholder="Escriba tu email" required><br>
+      <input type="password" id="inputpassword" placeholder="Escriba una contraseña" required><br>
+      <button type="submit">Regístrate</button>
+    </form>
+    <p id="mensaje"></p>
+  </div>
+
+  <script>
+    document.getElementById('formRegistro').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const datos = {
+        nombre: document.getElementById("inputnombre").value,
+        email: document.getElementById("inputemail").value,
+        clave: document.getElementById("inputpassword").value
+      };
+
+      try {
+        const respuesta = await fetch('/api/usuarios', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(datos)
+        });
+        const resultado = await respuesta.json();
+        if (!respuesta.ok) {
+          document.getElementById('mensaje').innerText = resultado.error || 'Error en la solicitud';
+          return;
+        }
+        document.getElementById('mensaje').innerText = 'Usuario registrado correctamente';
+      } catch (error) {
+        document.getElementById('mensaje').innerText = 'Ocurrió un error en el servidor.';
+      }
+    });
+  </script>
+</body>
+</html>

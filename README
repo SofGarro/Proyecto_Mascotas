@@ -1,0 +1,43 @@
+# Proyecto Mascotas - Feed de Publicaciones
+Web para registrar usuarios, iniciar sesión y compartir publicaciones de mascotas con imágenes y comentarios.
+
+---
+
+## Explicación de carpetas/archivos
+
+PROYECTO/
+│
+├── modelos/
+│   ├── usuarioEsquema.js        # Esquema y modelo de usuarios (nombre, email, clave)
+│   └── mascotaEsquema.js        # Esquema y modelo de publicaciones (imagen, comentario)
+│
+├── controladores/
+│   ├── usuarioControlador.js    # Registrar e inciar sesión
+│   └── mascotaControlador.js    # Crear, editar, eliminar y mostrar publicaciones
+│
+├── rutas/
+│   ├── rutasUsuario.js          # Rutas para usuarios (registro, login, etc)
+│   └── rutasMascota.js          # Rutas para publicaciones (subir, editar, eliminar, feed)
+│
+├── public/
+│   ├── login.html               # Página de inicio de sesión
+│   ├── registro.html            # Página de registro de usuario
+│   └── mascota.html             # Página principal del feed de mascotas (subir y ver publicaciones)
+│
+├── uploads/
+│   └── ...                      # Carpeta donde se guardan las imágenes subidas por los usuarios
+│
+├── index.js                     # Servidor principal Express, conecta todo
+├── package.json                 # Scripts del proyecto
+└── README.md                    # Explicación del proyecto
+```
+
+---
+
+## Notas
+
+- Las imágenes se guardan en `/uploads` y se accede a ellas vía `/uploads/nombreArchivo.jpg`.
+
+---
+
+Desarrollado por Sofía Garro Valverde
